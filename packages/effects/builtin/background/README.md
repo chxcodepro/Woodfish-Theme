@@ -6,6 +6,8 @@
 
 用哪张图或视频不在这里：在 Codex 设置 → 外观 → Woodfish 的背景区挑或上传（支持 JPG、PNG、静态 WebP 图片，以及 216 MiB 以内的 MP4、WebM、MOV、MKV 视频），或运行 `woodfish codex background set <文件>` / `use <编号>`，当前选择记在 `%APPDATA%\Woodfish\codex.json` 的 `backgroundImage`；视频会以磁盘副本流式引用、静音循环播放，并在窗口失焦或隐藏时自动暂停省电（设置页开关对应 `codex.json` 的 `pauseVideoWhenUnfocused`）。dsh 原生插件则在 dsh 设置 → Woodfish 的背景区挑选预设或上传自定义背景图，图片持久保存在 `$DSH_HOME/woodfish/backgrounds`。
 
+Dot 顶部的装饰渐变保持透明。定时任务的标题栏在页首透出壁纸，滚动后用半透明底色衬托搜索框和操作按钮。
+
 ## 参数
 
 | 参数 | 默认 | 作用 |

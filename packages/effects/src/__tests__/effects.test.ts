@@ -275,6 +275,10 @@ describe('the shipped effects', () => {
     expect(css).toContain('prefers-reduced-transparency');
     expect(css).toContain("[data-composer-utility-bar-variant='home'] [data-composer-body]");
     expect(css).toContain('.messaging-root.messaging-embedded .composer-wrap');
+    expect(css).toContain("[style*='--orbit-messaging-header-']");
+    expect(css).toContain("[aria-hidden='true'].pointer-events-none.text-surface");
+    expect(css).toContain('[data-sticky]:has(#scheduled-search)::before');
+    expect(css).toContain('[data-sticky].border-subtle:has(#scheduled-search)::before');
     expect(css).toContain('[data-new-tab-scroll-root]');
     expect(css).toContain('[data-summary-panel-variant]');
     expect(css).toContain('[data-code-block-source]:not([hidden])');
