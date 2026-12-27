@@ -1,0 +1,129 @@
+/* Codex paints several independent surfaces outside the thread footer. Keep one
+   wallpaper behind them, never a resized copy inside the editor or the side panel. */
+@media not (prefers-reduced-transparency: reduce) {
+  :root:has(head > #woodfish-codex-background, head > #codex-plus-ext-woodfish-background) {
+    --wf-panel: var(--color-surface, Canvas);
+    --wf-ink: var(--color-text, CanvasText);
+    --wf-input-tint: clamp(62%, calc(58% + var(--woodfish-background-mask, 0.35) * 42%), 98%);
+    --wf-input-blur: blur(18px) saturate(115%);
+
+    &[data-woodfish-perf='performance'] {
+      --wf-input-tint: 95%;
+      --wf-input-blur: none;
+    }
+
+    /* Home, Dot and the regular thread use different wrappers. Do not fill the
+       square outer home wrapper on builds that round the inner body instead. */
+    &
+      [data-codex-composer-root]
+      [data-composer-surface-variant]:is(
+        [data-composer-surface-variant='default'],
+        [data-composer-surface-variant='opaque']
+      ):not([data-composer-utility-bar-variant='home']),
+    & [data-codex-composer-root] [data-composer-utility-bar-variant='home'] [data-composer-body],
+    & .messaging-root.messaging-embedded .composer-wrap [data-composer-surface-variant],
+    &
+      [data-thread-scroll-footer]
+      [data-codex-composer-root]
+      [data-composer-surface-variant][data-composer-layout]:is(
+        [data-composer-surface-variant='default'],
+        [data-composer-surface-variant='opaque']
+      ) {
+      background-image: none !important;
+      background-color: color-mix(
+        in srgb,
+        var(--wf-panel) var(--wf-input-tint),
+        transparent
+      ) !important;
+      backdrop-filter: var(--wf-input-blur) !important;
+      corner-shape: round !important;
+    }
+    & [data-codex-composer-root] [data-composer-utility-rail],
+    & [data-composer-utility-rail][data-dropdown-overlay-side] {
+      background: color-mix(in srgb, var(--wf-panel) 58%, transparent) !important;
+    }
+    & [data-codex-composer-root] [data-rich-text-layout] [data-placeholder]::before {
+      color: color-mix(in srgb, var(--wf-ink) 65%, transparent) !important;
+    }
+
+    /* Only the new-tab launcher, never the web page, terminal or document inside a tab. */
+    & [data-new-tab-scroll-root] {
+      background: color-mix(in srgb, var(--wf-panel) 26%, transparent) !important;
+      --color-background-viewer-control: color-mix(in srgb, var(--wf-panel) 62%, transparent);
+    }
+    & [data-new-tab-scroll-root] [class*='--color-background-viewer-control:'] {
+      --color-background-viewer-control: color-mix(
+        in srgb,
+        var(--wf-panel) 66%,
+        transparent
+      ) !important;
+      backdrop-filter: var(--wf-input-blur);
+    }
+    & [data-new-tab-scroll-root] input::placeholder {
+      color: color-mix(in srgb, var(--wf-ink) 74%, transparent) !important;
+      opacity: 1;
+    }
+    & [data-new-tab-scroll-root] .rounded-2xl.bg-secondary-soft:not(:hover),
+    & [data-new-tab-scroll-root] .bg-neutral-soft-alpha:not(:hover) {
+      background-color: color-mix(in srgb, var(--wf-panel) 44%, transparent) !important;
+    }
+    & [data-summary-panel-variant]:not([data-summary-panel-variant='dynamic-isle']) {
+      --app-shell-panel-background: transparent;
+      background-color: color-mix(in srgb, var(--wf-panel) 22%, transparent) !important;
+    }
+    & [data-summary-panel-variant] .sticky:has([data-slot='thread-summary-panel-section-actions']),
+    & [data-summary-panel-variant] .sticky[class*='app-shell-panel-background'] {
+      background: color-mix(in srgb, var(--wf-panel) 16%, transparent) !important;
+      backdrop-filter: var(--wf-input-blur);
+      color: var(--wf-ink);
+    }
+    & [data-summary-panel-variant] .sticky[class*='app-shell-panel-background']::before,
+    & [data-summary-panel-variant] .sticky[class*='app-shell-panel-background']::after {
+      background: transparent !important;
+    }
+    & [data-summary-panel-variant] [data-slot='thread-summary-panel-item-label'] {
+      color: color-mix(in srgb, var(--wf-ink) 88%, transparent);
+    }
+
+    /* Keep change counts, file icons and keyboard focus native. */
+    & [class~='group/turn-diff-file-row'] button[class~='bg-surface/70'] {
+      background-color: color-mix(in srgb, var(--wf-panel) 22%, transparent) !important;
+    }
+    &
+      [class~='group/turn-diff-file-row']
+      button[class~='bg-surface/70']:is(:hover, :focus-visible) {
+      background-color: color-mix(in srgb, var(--wf-panel) 45%, transparent) !important;
+    }
+
+    & .messaging-root.messaging-embedded {
+      --app-shell-content-fade: linear-gradient(to bottom, transparent, transparent);
+      --app-shell-content-fade-height: 0px;
+    }
+    &
+      .messaging-root.messaging-embedded
+      .message-row:not(.self)
+      .message-bubble:not(.assistant-bubble):not(:has([data-orbit-message-parts])),
+    & .messaging-root.messaging-embedded .incoming-message-surface {
+      background: color-mix(in srgb, var(--wf-panel) 52%, transparent) !important;
+    }
+    & .messaging-root.messaging-embedded .composer-wrap {
+      border-bottom-color: transparent !important;
+    }
+    & .messaging-root.messaging-embedded .pointer-events-none[class*='app-shell-content-fade'],
+    &
+      .messaging-root.messaging-embedded
+      .conversation-footer
+      [aria-hidden='true'].pointer-events-none:is(.from-surface, .bg-surface),
+    &
+      .messaging-root.messaging-embedded
+      .conversation-footer
+      .pointer-events-none[class*='gradient'],
+    &
+      .messaging-root.messaging-embedded
+      .conversation-footer
+      .pointer-events-none[class*='linear-to-'],
+    & .messaging-root.messaging-embedded .composer-disclaimer {
+      background: transparent !important;
+    }
+  }
+}

@@ -80,9 +80,85 @@ module.exports = function glass(ctx) {
     ];
   }
 
+  // The same request card can move from the thread to the image viewer. Match the
+  // question controls, never the approval cards which share its outer component.
+  function questionCss(p) {
+    const card =
+      '[data-composer-request-card]:has([data-request-input-other-row], [data-request-input-submit], [data-question-actions])';
+    const row = card + ' [data-request-input-other-row]';
+    const option = card + ' button:is([role="radio"], [role="checkbox"])';
+    const surface = 'var(--color-surface-elevated, var(--color-surface, Canvas))';
+    const ink = 'var(--color-text, CanvasText)';
+    const tint = Math.round(58 + 42 * p.opacity);
+    const filter = `blur(${p.blur}px) saturate(${p.saturate}%)`;
+    const toolbar =
+      '[data-image-preview-toolbar] [role="toolbar"]:not([role="toolbar"] [role="toolbar"])';
+    const panels = `:is(${card}, ${toolbar})`;
+    return [
+      rule(panels, [
+        `background: ${surface} !important;`,
+        `border-color: color-mix(in srgb, ${ink} 16%, transparent) !important;`,
+        'box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 26px -12px rgb(0 0 0 / 36%) !important;',
+        'corner-shape: round !important;',
+      ]),
+      `@media not (prefers-reduced-transparency: reduce) {
+        @supports (backdrop-filter: blur(1px)) {
+          ${rule(`:root:not([data-woodfish-perf="performance"]) ${panels}`, [
+            `background: color-mix(in srgb, ${surface} ${tint}%, transparent) !important;`,
+            `backdrop-filter: ${filter} !important;`,
+          ])}
+        }
+      }`,
+      rule(`${option}:enabled:hover`, [
+        `background-color: color-mix(in srgb, ${ink} 8%, transparent) !important;`,
+      ]),
+      rule(`${option}[aria-checked="true"]`, [
+        `background-color: color-mix(in srgb, ${ink} 13%, transparent) !important;`,
+      ]),
+      rule(row, [
+        'min-width: 0;',
+        'border-radius: 14px !important;',
+        `background-color: color-mix(in srgb, ${ink} 6%, transparent) !important;`,
+        `box-shadow: inset 0 0 0 1px color-mix(in srgb, ${ink} 14%, transparent) !important;`,
+      ]),
+      rule(`${row}:focus-within`, [
+        `box-shadow: inset 0 0 0 1.5px color-mix(in srgb, ${ink} 50%, transparent) !important;`,
+      ]),
+      rule(`${row} [data-rich-text-layout]`, [
+        'scrollbar-width: thin;',
+        `scrollbar-color: color-mix(in srgb, ${ink} 28%, transparent) transparent;`,
+      ]),
+      rule(`${row} [data-rich-text-layout]:not([data-overflowing])`, [
+        'scrollbar-width: none !important;',
+      ]),
+      rule(`${row} [contenteditable="true"]`, [
+        `color: ${ink} !important;`,
+        '-webkit-text-fill-color: currentColor !important;',
+        'caret-color: currentColor !important;',
+      ]),
+      rule(`${row} [data-placeholder]::before`, [
+        `color: color-mix(in srgb, ${ink} 66%, transparent) !important;`,
+      ]),
+      // Keep the photo on the native neutral backdrop. Do not repeat the chat wallpaper.
+      rule(
+        '[data-image-preview-composer] [data-codex-composer-root] [data-composer-surface-variant]:is([data-composer-surface-variant="default"], [data-composer-surface-variant="opaque"])',
+        [
+          'background-image: none !important;',
+          `background-color: color-mix(in srgb, ${surface} 90%, transparent) !important;`,
+        ]
+      ),
+    ];
+  }
+
   function css() {
     const p = ctx.params;
-    const targets = ctx.selectors.floatingLayer;
+    // A full-screen image viewer is also a dialog. Leave its image, backdrop,
+    // opening transition and zoom transforms entirely to the host.
+    const viewer =
+      '[role="dialog"]:has([data-image-preview-composer], [data-image-preview-toolbar], [data-image-viewer-canvas], [class*="--image-preview-live-gallery-fit-bottom"])';
+    const targets = dsh
+      ? ctx.selectors.floatingLayer
+      : `:is(${ctx.selectors.floatingLayer}):not(${viewer})`;
     const surface = 'var(--color-surface-elevated, var(--app-color-background-elevated-primary))';
     const filter =
       p.mode === 'acrylic'
@@ -112,6 +188,7 @@ module.exports = function glass(ctx) {
       `@media (prefers-reduced-transparency: reduce) {\n${rule(targets, ['backdrop-filter: none !important;', '-webkit-backdrop-filter: none !important;', 'background-image: none !important;'])}\n}`,
       // Section headers in the composer menu are opaque strips; let the glass through.
       rule(ctx.selectors.composerMenuHeader, ['background-color: transparent !important;']),
+      ...questionCss(p),
     ];
     if (p.animations) {
       const curve = 'cubic-bezier(0.22, 1, 0.36, 1)';

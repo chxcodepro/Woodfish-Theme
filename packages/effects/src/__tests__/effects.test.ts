@@ -269,6 +269,17 @@ describe('page payload', () => {
 });
 
 describe('the shipped effects', () => {
+  it('ships scoped Codex panel styles with the background effect', () => {
+    syncUserEffects(dir, builtinEffectFiles());
+    const css = readUserEffects(dir).find((e) => e.id === 'background')?.css;
+    expect(css).toContain('prefers-reduced-transparency');
+    expect(css).toContain("[data-composer-utility-bar-variant='home'] [data-composer-body]");
+    expect(css).toContain('.messaging-root.messaging-embedded .composer-wrap');
+    expect(css).toContain('[data-new-tab-scroll-root]');
+    expect(css).toContain('[data-summary-panel-variant]');
+    expect(css).toContain("[class~='group/turn-diff-file-row']");
+  });
+
   it('persists every nature scene, clamps sliders and restores defaults', () => {
     syncUserEffects(dir, builtinEffectFiles());
     for (const scene of ['sakura', 'snow', 'leaves', 'fireflies', 'stars']) {
@@ -502,6 +513,10 @@ describe('the shipped effects', () => {
     });
     expect(glassCss).toContain(':root[data-woodfish-perf="performance"]');
     expect(glassCss).toContain('backdrop-filter: none !important;');
+    expect(glassCss).toContain('[data-composer-request-card]:has([data-request-input-other-row]');
+    expect(glassCss).toContain('[data-rich-text-layout]:not([data-overflowing])');
+    expect(glassCss).toContain(':not([role="dialog"]:has([data-image-preview-composer]');
+    expect(glassCss).toContain('[data-image-preview-toolbar] [role="toolbar"]');
     expect(glassCss).toContain(
       ':root[data-woodfish-perf="performance"] [data-woodfish-reveal="true"],'
     );
@@ -537,6 +552,7 @@ describe('the shipped effects', () => {
     expect(dshGlassCss).toContain(':root:root[data-woodfish-perf="performance"] body {');
     expect(dshGlassCss).toContain('--dsw-menu-surface-fill: var(--dsw-alias-bg-layer-2);');
     expect(dshGlassCss).toContain('--dsw-menu-backdrop-filter: none;');
+    expect(dshGlassCss).not.toContain('data-composer-request-card');
     expect(dshGlassCss).toContain(
       ':root[data-woodfish-perf="performance"] :where([data-menu-material], [role="menu"]),'
     );

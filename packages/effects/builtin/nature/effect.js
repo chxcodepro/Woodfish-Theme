@@ -18,7 +18,7 @@ module.exports = function nature(ctx) {
     elapsed = 0,
     nextMeasure = 0;
   let reading = null,
-    composer = null;
+    quietBoxes = [];
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Small, pre-rendered textures keep gradients, glows and veins out of the frame loop.
@@ -146,7 +146,7 @@ module.exports = function nature(ctx) {
   }
 
   function draw(g, now, dt) {
-    if (ctx.simplified() || media.matches) return false;
+    if (previewOpen || ctx.simplified() || media.matches) return false;
     const p = ctx.params,
       w = innerWidth,
       h = innerHeight;
@@ -155,7 +155,12 @@ module.exports = function nature(ctx) {
       reading = visibleBox(
         '.thread-scroll-container [class*="transcriptContent-"], .group\\/settings'
       );
-      composer = visibleBox('[data-codex-composer-root]');
+      quietBoxes = Array.from(
+        document.querySelectorAll(
+          '[data-codex-composer-root], [data-composer-request-card], .messaging-embedded .composer-wrap, [data-new-tab-scroll-root], [data-summary-panel-variant]'
+        ),
+        (node) => node.getBoundingClientRect()
+      ).filter((box) => box.width && box.height);
       nextMeasure = now + 420;
     }
     const delta = Math.min(dt, 64) / 1000;
@@ -201,7 +206,7 @@ module.exports = function nature(ctx) {
         py = y + a.dy;
       let alpha = (p.opacity / 100) * (0.52 + 0.48 * a.depth);
       if (p.quiet) {
-        if (composer) alpha *= clamp((edge(composer, px, py) - 10) / 26);
+        for (const box of quietBoxes) alpha *= clamp((edge(box, px, py) - 10) / 26);
         if (reading) alpha *= 0.24 + 0.76 * clamp((edge(reading, px, py) + 32) / 80);
       }
       const pulse = (1 + Math.sin(u * (star ? 1.62 : 2.35))) / 2;
@@ -222,11 +227,30 @@ module.exports = function nature(ctx) {
     return true;
   }
 
+  // A CSS probe follows hosted dialogs even when they are portalled. ResizeObserver
+  // stops only this painter, without polling the conversation or hiding other effects.
+  const probe = document.createElement('span');
+  probe.setAttribute('data-woodfish-nature-probe', '');
+  ctx.style(`
+    [data-woodfish-nature-probe] { position: absolute; width: 1px; height: 1px; visibility: hidden; }
+    body:has([role="dialog"]:not([hidden], [aria-hidden="true"], [data-state="closed"])
+      :is([data-image-preview-composer], [data-image-preview-toolbar], [data-image-viewer-canvas], [class*="--image-preview-live-gallery-fit-bottom"]))
+      [data-woodfish-nature-probe] { width: 0; }
+  `);
+  ctx.layer.append(probe);
+  let previewOpen = probe.offsetWidth === 0;
   configure();
   const painter = ctx.painter(draw);
   function wake() {
-    if (!ctx.simplified() && !media.matches) painter.wake();
+    if (!previewOpen && !ctx.simplified() && !media.matches) painter.wake();
   }
+  const previewObserver = new ResizeObserver(([entry]) => {
+    previewOpen = entry.contentRect.width === 0;
+    nextMeasure = 0;
+    if (previewOpen) leave();
+    else wake();
+  });
+  previewObserver.observe(probe);
   function leave() {
     pointer.x = pointer.y = -1000;
   }
@@ -252,6 +276,8 @@ module.exports = function nature(ctx) {
       wake();
     },
     dispose() {
+      previewObserver.disconnect();
+      probe.remove();
       atlas = [];
       particles.length = 0;
     },

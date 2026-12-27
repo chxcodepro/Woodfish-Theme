@@ -40,9 +40,18 @@ const OTHER_PROJECTS = new Set([
 ]);
 
 function findGithubRepos(markdown: string): string[] {
-  return [...markdown.matchAll(/https:\/\/github\.com\/[^)\s"'<>`]+/gi)]
-    .map((match) => normalizeGithubRepo(match[0]))
-    .filter((repo): repo is string => repo !== null && !OTHER_PROJECTS.has(repo.toLowerCase()));
+  return (
+    [...markdown.matchAll(/https:\/\/github\.com\/[^)\s"'<>`]+/gi)]
+      // The Windows fork links its own installer, independently of Marketplace metadata.
+      .filter(
+        ([url]) =>
+          !/^https:\/\/github\.com\/chxcodepro\/Woodfish-Theme\/releases\/latest(?:\/download\/Woodfish-Setup\.exe)?$/.test(
+            url
+          )
+      )
+      .map((match) => normalizeGithubRepo(match[0]))
+      .filter((repo): repo is string => repo !== null && !OTHER_PROJECTS.has(repo.toLowerCase()))
+  );
 }
 
 describe('marketplace metadata guardrails', () => {
