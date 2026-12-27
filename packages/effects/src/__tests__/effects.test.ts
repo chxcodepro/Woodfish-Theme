@@ -277,8 +277,7 @@ describe('the shipped effects', () => {
     expect(css).toContain('.messaging-root.messaging-embedded .composer-wrap');
     expect(css).toContain("[style*='--orbit-messaging-header-']");
     expect(css).toContain("[aria-hidden='true'].pointer-events-none.text-surface");
-    expect(css).toContain('[data-sticky]:has(#scheduled-search)::before');
-    expect(css).toContain('[data-sticky].border-subtle:has(#scheduled-search)::before');
+    expect(css).toContain('&.border-subtle::before');
     expect(css).toContain('[data-new-tab-scroll-root]');
     expect(css).toContain('[data-summary-panel-variant]');
     expect(css).toContain('[data-code-block-source]:not([hidden])');
@@ -287,6 +286,18 @@ describe('the shipped effects', () => {
     expect(css).not.toMatch(/\[data-code-block[^{}]*\{[^}]*\bopacity\s*:/);
     expect(css).toContain("[class~='group/turn-diff-file-row']");
   });
+
+  it.each(['scheduled-search', 'scheduled-table-search'])(
+    'clears the scheduled page header for #%s without changing other sticky headers',
+    (id) => {
+      syncUserEffects(dir, builtinEffectFiles());
+      const css = readUserEffects(dir).find((e) => e.id === 'background')?.css ?? '';
+      const selector = css.match(
+        /\[data-app-shell-inline-page-header\]\s+\[data-sticky\]:has\(([^)]+)\)\s*\{\s*&::before\s*\{\s*background: transparent !important;/
+      );
+      expect(selector?.[1].split(/,\s*/)).toContain('#' + id);
+    }
+  );
 
   it('keeps a single nature loop and reuses frames on high refresh displays', () => {
     const callbacks = new Map<number, (now: number) => void>();

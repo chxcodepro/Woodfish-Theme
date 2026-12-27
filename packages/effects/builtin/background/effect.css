@@ -172,15 +172,17 @@
       background: transparent !important;
     }
 
-    /* Scheduled tasks paints its sticky surface on a pseudo-element. The
-       divider appears after scrolling, when content can pass under the header. */
-    & [data-app-shell-inline-page-header] [data-sticky]:has(#scheduled-search)::before {
-      background: transparent !important;
-    }
+    /* The directory and the desktop automation table share a sticky shell,
+       but use different search IDs. Both paint their surface on ::before. */
     &
       [data-app-shell-inline-page-header]
-      [data-sticky].border-subtle:has(#scheduled-search)::before {
-      background: color-mix(in srgb, var(--wf-panel) 72%, transparent) !important;
+      [data-sticky]:has(#scheduled-search, #scheduled-table-search) {
+      &::before {
+        background: transparent !important;
+      }
+      &.border-subtle::before {
+        background: color-mix(in srgb, var(--wf-panel) 72%, transparent) !important;
+      }
     }
 
     & .messaging-root.messaging-embedded {
