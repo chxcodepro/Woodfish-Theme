@@ -77,6 +77,19 @@
     & [data-composer-utility-rail][data-dropdown-overlay-side] {
       background: color-mix(in srgb, var(--wf-panel) 58%, transparent) !important;
     }
+    /* The native rail tucks its last few pixels behind an opaque composer.
+       Separate only the standalone home controls, leaving stacked cards alone. */
+    &
+      [data-codex-composer-root][data-composer-placement='home']
+      [data-composer-rail][data-composer-rail-placement='above']:has(
+        [data-composer-utility-rail]
+      ):not(:has([data-composer-rail-item]:not([data-composer-utility-rail]))) {
+      --composer-rail-tuck: 0px !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 6px !important;
+      border-radius: var(--woodfish-original--radius-2xl, 16px) !important;
+      corner-shape: round !important;
+    }
     & [data-codex-composer-root] [data-rich-text-layout] [data-placeholder]::before {
       color: color-mix(in srgb, var(--wf-ink) 65%, transparent) !important;
     }
