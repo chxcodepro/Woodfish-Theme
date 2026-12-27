@@ -22,12 +22,22 @@ export interface WoodfishPaths {
   codexPlusDir: string;
 }
 
-export function resolvePaths(env: NodeJS.ProcessEnv = process.env): WoodfishPaths {
+export function resolvePaths(
+  env: NodeJS.ProcessEnv = process.env,
+  executable?: string
+): WoodfishPaths {
   const home = os.homedir();
   const appData = env.APPDATA ?? path.join(home, 'AppData', 'Roaming');
   const localAppData = env.LOCALAPPDATA ?? path.join(home, 'AppData', 'Local');
-  const dataDir = env.WOODFISH_DATA_DIR ?? path.join(appData, 'Woodfish');
-  const runtimeDir = env.WOODFISH_RUNTIME_DIR ?? path.join(localAppData, 'Woodfish');
+  const root = executable && path.dirname(executable);
+  // An in-place upgrade of the original auto-start copy must retain its existing profile.
+  const legacy = path.join(localAppData, 'Woodfish');
+  const portable = root && path.relative(root, legacy) !== '' ? root : undefined;
+  const dataDir =
+    env.WOODFISH_DATA_DIR ??
+    (portable ? path.join(portable, 'WoodfishData') : path.join(appData, 'Woodfish'));
+  const runtimeDir =
+    env.WOODFISH_RUNTIME_DIR ?? (portable ? path.join(portable, 'WoodfishRuntime') : legacy);
   const codexHome = env.CODEX_HOME ?? path.join(home, '.codex');
   return {
     dataDir,

@@ -209,6 +209,22 @@
 | `--woodfish-background-size` | 图片缩放：铺满会裁掉多出来的部分。可选 `cover` 铺满、`contain` 完整显示 | `cover` | `--woodfish-background-size: contain;` |
 | `--woodfish-background-position` | 图片位置：图片对齐的位置。可选 `center` 居中、`top` 靠上、`bottom` 靠下、`left` 靠左、`right` 靠右 | `center` | `--woodfish-background-position: top;` |
 
+### 自然特效（`nature`，Codex）
+
+| 变量 | 作用 | 默认值 | 示例 |
+| --- | --- | --- | --- |
+| `--woodfish-nature-scene` | 特效：切换动画，保留调好的参数。可选 `sakura` 樱花、`snow` 飘雪、`leaves` 落叶、`fireflies` 萤火虫、`stars` 星光 | `sakura` | `--woodfish-nature-scene: snow;` |
+| `--woodfish-nature-count` | 数量：同时显示的花瓣、雪花、树叶或光点数量。范围 5–160 | `48` | `--woodfish-nature-count: 87;` |
+| `--woodfish-nature-size` | 大小：按远近比例缩放。范围 40–220% | `100%` | `--woodfish-nature-size: 145%;` |
+| `--woodfish-nature-speed` | 速度：控制移动、翻转和闪烁速度。范围 10–250% | `100%` | `--woodfish-nature-speed: 160%;` |
+| `--woodfish-nature-opacity` | 不透明度：数值越低，背景越通透。范围 5–100% | `78%` | `--woodfish-nature-opacity: 54%;` |
+| `--woodfish-nature-wind` | 风速：负值向左，正值向右，星光受风影响较小。范围 -90–90px/s | `12px/s` | `--woodfish-nature-wind: 57px/s;` |
+| `--woodfish-nature-sway` | 摇曳幅度：控制随风摆动与游移的幅度。范围 0–200% | `100%` | `--woodfish-nature-sway: 150%;` |
+| `--woodfish-nature-palette` | 配色：自然配色随特效切换。可选 `natural` 自然配色、`custom` 自定义 | `natural` | `--woodfish-nature-palette: custom;` |
+| `--woodfish-nature-color` | 自定义颜色：配色设为自定义时生效。写 #rrggbb、颜色名、rgb() 或 hsl() | `#ffaccb` | `--woodfish-nature-color: #ff4d4f;` |
+| `--woodfish-nature-repel` | 鼠标拨动：光标经过时，附近的花瓣和光点轻轻散开。1 开，0 关 | `1` | `--woodfish-nature-repel: 0;` |
+| `--woodfish-nature-quiet` | 阅读区淡化：减弱正文上方的动画，避开输入框。1 开，0 关 | `1` | `--woodfish-nature-quiet: 0;` |
+
 ### 代码渐变（`code-gradient`，Codex、dsh）
 
 | 变量 | 作用 | 默认值 | 示例 |

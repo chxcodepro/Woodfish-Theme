@@ -163,6 +163,22 @@ describe('buildBackgroundCss', () => {
     expect(css).toContain('var(--woodfish-background-image, none)');
   });
 
+  it('separates the Windows backing, scroll fade and frosted panel color from the numeric setting', () => {
+    const css = buildBackgroundCss(view());
+    expect(css).toContain(
+      'main [data-app-shell-fade][aria-hidden="true"] {\n  background: transparent !important;'
+    );
+    expect(css).toContain('body > #root {\n  isolation: isolate;');
+    expect(css).toContain('corner-shape: round !important');
+    expect(css).toContain(
+      'body:has([data-app-shell-surface-backing]) [data-thread-scroll-footer] :is('
+    );
+    expect(css).toContain('background-image: none !important;');
+    expect(css).toContain('color-mix(in srgb, var(--woodfish-codex-surface) 62.75%, transparent)');
+    expect(css).toContain('var(--woodfish-panel-luminosity-color)');
+    expect(css).not.toContain('var(--woodfish-background-luminosity)');
+  });
+
   it('clears only the window backings when the user allows transparency', () => {
     const style = document.createElement('style');
     style.textContent = buildBackgroundCss(view());
@@ -186,6 +202,8 @@ describe('buildBackgroundCss', () => {
         '[data-app-shell-main-surface]',
         '[data-codex-history-swipe-page] > .electron\\:bg-surface',
         '[data-app-shell-surface-backing]',
+        '[data-app-shell-surface-backing]::before',
+        'main .electron\\:bg-surface.windows\\:rounded-tl-lg',
         '.messaging-root.messaging-embedded',
         '.messaging-root.messaging-embedded .thread-pane',
       ].sort()

@@ -1,3 +1,13 @@
+## Woodfish Nature · Windows 版 Codex
+
+这是基于 [Woodfish Theme](https://github.com/woodfishhhh/Woodfish-Theme) 的社区分支。[下载 Windows 安装包](https://github.com/chxcodepro/Woodfish-Theme/releases/latest/download/Woodfish-Setup.exe) · [便携版和更新记录](https://github.com/chxcodepro/Woodfish-Theme/releases/latest)
+
+打开 Codex 的 **设置 → 外观 → Woodfish 外观 → 效果插件 → 自然特效 → 参数**，可切换樱花、飘雪、落叶、萤火虫和星光。[查看参数说明](packages/effects/builtin/nature/README.md)
+
+安装后从开始菜单打开 Woodfish Nature，按提示启用。新版在安装目录内保存 `WoodfishData` 和 `WoodfishRuntime`，覆盖安装会保留设置。原版用户请先退出旧版后台服务，避免重复加载。新目录不会自动导入原版配置。
+
+以下为上游项目介绍，原版下载链接和扩展商店由上游维护。
+
 <p align="center">
   <img src="https://github.com/woodfishhhh/Woodfish-Theme/raw/v8.7.2/assets/readme/hero.png" width="100%" alt="Woodfish Dark 下的一段 TypeScript：渐变语法与发光">
 </p>

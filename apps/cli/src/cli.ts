@@ -163,7 +163,8 @@ export async function run(argv: readonly string[], options: RunOptions = {}): Pr
     return EXIT.usage;
   }
 
-  const paths = options.context?.paths ?? resolvePaths();
+  const paths =
+    options.context?.paths ?? resolvePaths(process.env, isSea() ? process.execPath : undefined);
   const ctx: CommandContext = {
     paths,
     io,

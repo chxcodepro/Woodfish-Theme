@@ -119,6 +119,9 @@ export const CODEX_SELECTORS = {
     '[data-composer-overlay-floating-ui="true"] [data-mention-section-id] > :not([data-mention-section-items])',
     '输入框菜单分组标题'
   ),
+  shellFade: g('main [data-app-shell-fade][aria-hidden="true"]', '新版聊天区顶部渐隐'),
+  shellBacking: g('[data-app-shell-surface-backing]', '窗口底板'),
+  settingsSurface: g('main .electron\\:bg-surface.windows\\:rounded-tl-lg', 'Windows 设置页底板'),
   mainTopFade: g('[data-app-shell-main-content-top-fade] > [aria-hidden="true"]', '主区顶部渐隐'),
   threadFooter: g(
     '[data-thread-scroll-footer] > .bg-surface.pointer-events-none',

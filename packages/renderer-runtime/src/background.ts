@@ -8,7 +8,8 @@ import { formatCssNumber } from './tokenCss';
 
 export const BACKGROUND_IMAGE_VARIABLE = '--woodfish-background-image';
 export const BACKGROUND_SOFT_IMAGE_VARIABLE = '--woodfish-background-image-soft';
-const LUMINOSITY_VARIABLE = '--woodfish-background-luminosity';
+// The public --woodfish-background-luminosity is a number, not a CSS color.
+const LUMINOSITY_VARIABLE = '--woodfish-panel-luminosity-color';
 const SOFT_EDGE = 640;
 
 export interface BackgroundLayerOptions {

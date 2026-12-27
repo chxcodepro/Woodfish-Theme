@@ -56,6 +56,14 @@ function refreshCopy(source: string, target: string): void {
 
 export function installPrivateCopy(context: CommandContext): SelfCommand {
   const dir = context.paths.runtimeDir;
+  // An installed/portable SEA must keep using the same data directory after logon.
+  if (
+    !context.cliPath &&
+    path.basename(dir) === 'WoodfishRuntime' &&
+    path.relative(path.dirname(context.nodePath), path.dirname(dir)) === ''
+  ) {
+    return { command: context.nodePath, args: [] };
+  }
   fs.mkdirSync(dir, { recursive: true });
   for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.old'))) {
     try {

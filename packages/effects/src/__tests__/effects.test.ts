@@ -269,6 +269,26 @@ describe('page payload', () => {
 });
 
 describe('the shipped effects', () => {
+  it('persists every nature scene, clamps sliders and restores defaults', () => {
+    syncUserEffects(dir, builtinEffectFiles());
+    for (const scene of ['sakura', 'snow', 'leaves', 'fireflies', 'stars']) {
+      writeEffectValues(dir, 'nature', { scene, count: 999, wind: -22, quiet: false });
+      const effect = readUserEffects(dir).find((e) => e.id === 'nature');
+      expect(effect?.manifest?.hosts).toEqual(['codex']);
+      expect(effect?.values).toMatchObject({ scene, count: 160, wind: -22, quiet: false });
+    }
+    expect(writeEffectValues(dir, 'nature', { enabled: false })).toMatchObject({
+      enabled: false,
+      scene: 'stars',
+    });
+    expect(resetEffectValues(dir, 'nature')).toMatchObject({
+      enabled: true,
+      scene: 'sakura',
+      quiet: true,
+      count: 48,
+    });
+  });
+
   it('all load without errors and keep their ids', () => {
     syncUserEffects(dir, builtinEffectFiles());
     const effects = readUserEffects(dir);
@@ -282,6 +302,7 @@ describe('the shipped effects', () => {
       'caret-trail',
       'code-gradient',
       'glass',
+      'nature',
       'rainbow-text',
       'squircle-corners',
       'stream-cursor',

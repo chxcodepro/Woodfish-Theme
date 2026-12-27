@@ -107,6 +107,8 @@ export function buildBackgroundCss(settings: CodexCoreView): string {
         'main.bg-surface',
         selectorOf('appShell'),
         selectorOf('page'),
+        selectorOf('settingsSurface'),
+        `${selectorOf('shellBacking')}::before`,
         selectorOf('backgroundSurface'),
       ].join(',\n'),
       ['  background-color: transparent !important;']
@@ -123,6 +125,13 @@ export function buildBackgroundCss(settings: CodexCoreView): string {
     // Paint top/bottom scroll fades and footer with lightweight translucent theme veils
     // instead of `background-attachment: fixed` copies + `mask-image`, so the chat timeline
     // stays on Chromium's GPU compositor scroll path (especially on Win10 / integrated GPUs).
+    // Keep wallpaper compositing separate from the clipped Windows history pane.
+    rule('body > #root', ['  isolation: isolate;']),
+    rule(
+      'main[data-codex-history-swipe-page], [data-app-shell-surface-backing], [data-app-shell-surface-backing]::before, [data-app-shell-surface-backing]::after',
+      ['  corner-shape: round !important;']
+    ),
+    rule(selectorOf('shellFade'), ['  background: transparent !important;']),
     rule(topFade, [
       `  background: linear-gradient(to bottom, color-mix(in oklab, ${surface} 92%, transparent), transparent) !important;`,
     ]),
@@ -138,6 +147,8 @@ export function buildBackgroundCss(settings: CodexCoreView): string {
       '  background: transparent !important;',
     ]),
     rule(composer, [
+      '  isolation: isolate;',
+      '  corner-shape: round !important;',
       '  --composer-layout-surface-background: transparent !important;',
       '  --composer-layout-surface-backdrop-filter: none !important;',
     ]),
@@ -150,6 +161,15 @@ export function buildBackgroundCss(settings: CodexCoreView): string {
         soft: true,
         tint: composerSurface,
       })
+    ),
+    // The newer shell already extends the wallpaper underneath the thread. A second
+    // cropped copy inside the rounded input can show an unrelated still over a video.
+    rule(
+      `body:has(${selectorOf('shellBacking')}) [data-thread-scroll-footer] :is(${composerFill})`,
+      [
+        '  background-image: none !important;',
+        `  background-color: color-mix(in srgb, ${surface} ${Math.min(96, Math.max(48, 40 + background.mask * 65))}%, transparent) !important;`,
+      ]
     ),
   ].join('\n\n');
   return `@media not (prefers-reduced-transparency: reduce) {\n${css}\n}`;
