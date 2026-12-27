@@ -1,5 +1,5 @@
 #ifndef BuildVersion
-  #define BuildVersion "8.7.6"
+  #define BuildVersion "8.7.7"
 #endif
 [Setup]
 AppId={{03862015-B83A-470A-AC1C-11E9348A57BC}

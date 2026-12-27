@@ -33,7 +33,25 @@
         [data-code-block]:not([data-source-visible='false'])
         > [data-markdown-copy='exclude'].sticky:not([data-code-block-preview]) {
         background: color-mix(in srgb, var(--wf-panel) 22%, transparent) !important;
-        backdrop-filter: var(--wf-input-blur);
+        backdrop-filter: var(--wf-code-header-blur, var(--wf-input-blur));
+
+        /* Only a pinned header has code moving underneath it. Give that header
+           a blur layer without keeping a filter alive on every block in view. */
+        @supports (container-type: scroll-state) {
+          container-type: scroll-state;
+          backdrop-filter: none;
+          @container scroll-state(stuck: top) {
+            &::before {
+              content: '';
+              position: absolute;
+              inset: 0;
+              pointer-events: none;
+              z-index: -1;
+              border-radius: inherit;
+              backdrop-filter: var(--wf-code-header-blur, var(--wf-input-blur));
+            }
+          }
+        }
       }
       & [data-code-block] > [data-markdown-copy='exclude'].sticky::before {
         background: transparent !important;

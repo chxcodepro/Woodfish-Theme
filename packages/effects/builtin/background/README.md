@@ -2,7 +2,7 @@
 
 一张图片或本地视频铺在 Codex 或 dsh 整个窗口底下（默认是《彩云》），对话区透明露出它，侧栏和输入框是叠在上面的毛玻璃。
 
-这是一个**核心效果**（`effect.json` 里有 `"core": "background"`）：取图、上传、按窗口大小预先模糊出毛玻璃用的副本，以及 Codex 桌面端的本地视频解码与回退，这些都在 Woodfish 核心里（`apps/chatgpt-app/src/renderer/background.ts`、`apps/chatgpt-app/src/renderer/backgroundLayer.ts`、`packages/renderer-runtime/src/background.ts`）。背景打开时，effect.css 为 Codex 输入框、代码块、Dot、右栏和文件列表提供半透明底色。输入区和固定工具栏使用局部模糊，性能模式下停用模糊。
+这是一个**核心效果**（`effect.json` 里有 `"core": "background"`）：取图、上传、按窗口大小预先模糊出毛玻璃用的副本，以及 Codex 桌面端的本地视频解码与回退，这些都在 Woodfish 核心里（`apps/chatgpt-app/src/renderer/background.ts`、`apps/chatgpt-app/src/renderer/backgroundLayer.ts`、`packages/renderer-runtime/src/background.ts`）。背景打开时，effect.css 为 Codex 输入框、代码块、Dot、右栏和文件列表提供半透明底色。输入区使用局部模糊。支持滚动状态查询时，代码工具栏只在吸顶时启用模糊。性能模式下停用模糊。
 
 用哪张图或视频不在这里：在 Codex 设置 → 外观 → Woodfish 的背景区挑或上传（支持 JPG、PNG、静态 WebP 图片，以及 216 MiB 以内的 MP4、WebM、MOV、MKV 视频），或运行 `woodfish codex background set <文件>` / `use <编号>`，当前选择记在 `%APPDATA%\Woodfish\codex.json` 的 `backgroundImage`；视频会以磁盘副本流式引用、静音循环播放，并在窗口失焦或隐藏时自动暂停省电（设置页开关对应 `codex.json` 的 `pauseVideoWhenUnfocused`）。dsh 原生插件则在 dsh 设置 → Woodfish 的背景区挑选预设或上传自定义背景图，图片持久保存在 `$DSH_HOME/woodfish/backgrounds`。
 

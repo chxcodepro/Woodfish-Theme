@@ -72,11 +72,15 @@ module.exports = function textReveal(ctx) {
     return ranges.length > 0;
   }
 
+  // These modes only change DOM styles. Use a detached 1px target so the host
+  // clock never allocates or clears a full-window canvas just to fade text.
+  const clock = document.createElement('canvas');
+  clock.width = clock.height = 1;
   const painter = ctx.painter((g, now) => {
     if (ctx.params.style === 'fade') return paintMask(now);
     if (ctx.params.style === 'blur') return paintVeils(now);
     return paintGlow(now);
-  });
+  }, clock);
 
   function setupGlow() {
     if (highlights.length || !(globalThis.CSS && CSS.highlights && globalThis.Highlight)) return;

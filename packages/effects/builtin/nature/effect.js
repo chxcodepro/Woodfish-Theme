@@ -1,4 +1,4 @@
-/* One non-interactive, host-managed painter. All textures are drawn locally. */
+/* Independent decorative layer, mounted under the host overlay. All textures are drawn locally. */
 module.exports = function nature(ctx) {
   'use strict';
   const tau = Math.PI * 2;
@@ -146,11 +146,10 @@ module.exports = function nature(ctx) {
   }
 
   function draw(g, now, dt) {
-    if (previewOpen || ctx.simplified() || media.matches) return false;
     const p = ctx.params,
       w = innerWidth,
       h = innerHeight;
-    if (!w || !h) return false;
+    if (!w || !h) return;
     if (p.quiet && now >= nextMeasure) {
       reading = visibleBox(
         '.thread-scroll-container [class*="transcriptContent-"], .group\\/settings'
@@ -224,7 +223,6 @@ module.exports = function nature(ctx) {
       g.restore();
     }
     g.restore();
-    return true;
   }
 
   // A CSS probe follows hosted dialogs even when they are portalled. ResizeObserver
@@ -240,15 +238,58 @@ module.exports = function nature(ctx) {
   ctx.layer.append(probe);
   let previewOpen = probe.offsetWidth === 0;
   configure();
-  const painter = ctx.painter(draw);
+  // The shared canvas is cleared every host frame, even when a painter skips
+  // drawing. Keep the last nature frame intact while typing/scrolling runs at vsync.
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('data-woodfish-nature', '');
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  const graphics = canvas.getContext('2d');
+  ctx.layer.append(canvas);
+  let frame = 0;
+  let lastPaint = null;
+  let disposed = false;
+
+  function clear() {
+    graphics.resetTransform();
+    graphics.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (lastPaint !== null) clear();
+    lastPaint = null;
+  }
+  function tick(now) {
+    frame = 0;
+    if (disposed || previewOpen || media.matches || ctx.simplified()) return stop();
+    // Whole refresh intervals: 60 Hz -> 60, 120 -> 60, 144 -> 72, 165 -> 55.
+    // Integrate real elapsed time, never advance by the number of callbacks.
+    if (lastPaint === null || now - lastPaint >= 13) {
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(innerWidth * ratio));
+      const height = Math.max(1, Math.round(innerHeight * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        nextMeasure = 0;
+      } else {
+        clear();
+      }
+      graphics.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw(graphics, now, lastPaint === null ? 0 : now - lastPaint);
+      lastPaint = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
   function wake() {
-    if (!previewOpen && !ctx.simplified() && !media.matches) painter.wake();
+    if (disposed || !graphics || previewOpen || media.matches || ctx.simplified()) return stop();
+    if (!frame) frame = requestAnimationFrame(tick);
   }
   const previewObserver = new ResizeObserver(([entry]) => {
     previewOpen = entry.contentRect.width === 0;
     nextMeasure = 0;
     if (previewOpen) leave();
-    else wake();
+    wake();
   });
   previewObserver.observe(probe);
   function leave() {
@@ -261,7 +302,10 @@ module.exports = function nature(ctx) {
   ctx.on(window, 'pointerout', (e) => {
     if (!e.relatedTarget) leave();
   });
-  ctx.on(window, 'blur', leave);
+  ctx.on(window, 'blur', () => {
+    leave();
+    stop();
+  });
   ctx.on(window, 'focus', wake);
   ctx.on(window, 'resize', () => {
     nextMeasure = 0;
@@ -269,6 +313,11 @@ module.exports = function nature(ctx) {
   });
   ctx.on(document, 'visibilitychange', wake);
   ctx.on(media, 'change', wake);
+  const motionObserver = new MutationObserver(wake);
+  motionObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-reduced-motion'],
+  });
   wake();
   return {
     update() {
@@ -276,7 +325,11 @@ module.exports = function nature(ctx) {
       wake();
     },
     dispose() {
+      disposed = true;
+      stop();
+      motionObserver.disconnect();
       previewObserver.disconnect();
+      canvas.remove();
       probe.remove();
       atlas = [];
       particles.length = 0;

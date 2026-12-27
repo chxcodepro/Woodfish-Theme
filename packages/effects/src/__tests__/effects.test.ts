@@ -279,8 +279,75 @@ describe('the shipped effects', () => {
     expect(css).toContain('[data-summary-panel-variant]');
     expect(css).toContain('[data-code-block-source]:not([hidden])');
     expect(css).toContain(':not([data-code-block-preview])');
+    expect(css).toContain('@container scroll-state(stuck: top)');
     expect(css).not.toMatch(/\[data-code-block[^{}]*\{[^}]*\bopacity\s*:/);
     expect(css).toContain("[class~='group/turn-diff-file-row']");
+  });
+
+  it('keeps a single nature loop and reuses frames on high refresh displays', () => {
+    const callbacks = new Map<number, (now: number) => void>();
+    let id = 0;
+    const remove = jest.fn();
+    const g = {
+      resetTransform: jest.fn(),
+      clearRect: jest.fn(),
+      setTransform: jest.fn(),
+      save: jest.fn(),
+      restore: jest.fn(),
+      translate: jest.fn(),
+      createRadialGradient: () => ({ addColorStop: jest.fn() }),
+      fillRect: jest.fn(),
+      beginPath: jest.fn(),
+      arc: jest.fn(),
+      fill: jest.fn(),
+    };
+    const observer = class {
+      observe(): void {}
+      disconnect(): void {}
+    };
+    const mod = { exports: undefined as unknown };
+    const src = fs.readFileSync(path.join(__dirname, '../../builtin/nature/effect.js'), 'utf8');
+    vm.runInNewContext(src, {
+      module: mod,
+      window: { matchMedia: () => ({ matches: false }), devicePixelRatio: 1.5 },
+      document: {
+        createElement: () => ({
+          style: {},
+          offsetWidth: 1,
+          setAttribute: jest.fn(),
+          remove,
+          getContext: () => g,
+        }),
+      },
+      innerWidth: 1440,
+      innerHeight: 900,
+      ResizeObserver: observer,
+      MutationObserver: observer,
+      requestAnimationFrame: (fn: (now: number) => void) => {
+        callbacks.set(++id, fn);
+        return id;
+      },
+      cancelAnimationFrame: (key: number) => callbacks.delete(key),
+    });
+    const start = mod.exports as (ctx: unknown) => { update(): void; dispose(): void };
+    const effect = start({
+      params: { scene: 'fireflies', count: 0 },
+      on: jest.fn(),
+      style: jest.fn(),
+      layer: { append: jest.fn() },
+      simplified: () => false,
+    });
+    effect.update();
+    for (let frame = 0; frame < 165; frame++) {
+      expect(callbacks.size).toBe(1);
+      const tick = callbacks.get(id)!;
+      callbacks.delete(id);
+      tick((frame * 1000) / 165);
+    }
+    expect(g.setTransform).toHaveBeenCalledTimes(55);
+    effect.dispose();
+    expect(callbacks.size).toBe(0);
+    expect(remove).toHaveBeenCalledTimes(2);
   });
 
   it('persists every nature scene, clamps sliders and restores defaults', () => {

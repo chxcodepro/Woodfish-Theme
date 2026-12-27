@@ -1,7 +1,7 @@
 {
   "name": "自然特效",
   "description": "樱花、飘雪、落叶、萤火虫与星光",
-  "version": 2,
+  "version": 3,
   "hosts": ["codex"],
   "enabled": true,
   "order": 105,
