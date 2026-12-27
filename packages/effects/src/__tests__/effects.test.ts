@@ -277,6 +277,9 @@ describe('the shipped effects', () => {
     expect(css).toContain('.messaging-root.messaging-embedded .composer-wrap');
     expect(css).toContain('[data-new-tab-scroll-root]');
     expect(css).toContain('[data-summary-panel-variant]');
+    expect(css).toContain('[data-code-block-source]:not([hidden])');
+    expect(css).toContain(':not([data-code-block-preview])');
+    expect(css).not.toMatch(/\[data-code-block[^{}]*\{[^}]*\bopacity\s*:/);
     expect(css).toContain("[class~='group/turn-diff-file-row']");
   });
 

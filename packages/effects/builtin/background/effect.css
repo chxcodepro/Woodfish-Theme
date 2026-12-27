@@ -1,7 +1,10 @@
 /* Codex paints several independent surfaces outside the thread footer. Keep one
    wallpaper behind them, never a resized copy inside the editor or the side panel. */
 @media not (prefers-reduced-transparency: reduce) {
-  :root:has(head > #woodfish-codex-background, head > #codex-plus-ext-woodfish-background) {
+  :root:is(
+    [data-woodfish-codex],
+    :has(head > #woodfish-codex-background, head > #codex-plus-ext-woodfish-background)
+  ) {
     --wf-panel: var(--color-surface, Canvas);
     --wf-ink: var(--color-text, CanvasText);
     --wf-input-tint: clamp(62%, calc(58% + var(--woodfish-background-mask, 0.35) * 42%), 98%);
@@ -10,6 +13,38 @@
     &[data-woodfish-perf='performance'] {
       --wf-input-tint: 95%;
       --wf-input-blur: none;
+    }
+
+    /* The source card and its sticky action bar each have an opaque fill AND a
+       gradient. Clear both, but keep syntax paint, previews and inline code intact. */
+    @media screen {
+      &
+        [data-code-block]:not([data-source-visible='false']):has(
+          > [data-code-block-source]:not([hidden])
+        ) {
+        background: color-mix(in srgb, var(--wf-panel) 54%, transparent) !important;
+        border-color: color-mix(in srgb, var(--wf-ink) 14%, transparent) !important;
+      }
+      & [data-code-block] > [data-code-block-source]:not([hidden]),
+      & [data-code-block] > [data-code-block-source] > pre {
+        background: transparent !important;
+      }
+      &
+        [data-code-block]:not([data-source-visible='false'])
+        > [data-markdown-copy='exclude'].sticky:not([data-code-block-preview]) {
+        background: color-mix(in srgb, var(--wf-panel) 22%, transparent) !important;
+        backdrop-filter: var(--wf-input-blur);
+      }
+      & [data-code-block] > [data-markdown-copy='exclude'].sticky::before {
+        background: transparent !important;
+      }
+    }
+
+    & [data-thread-scroll-footer] [data-codex-composer-root] {
+      --wf-input-tint: 85%;
+    }
+    &[data-woodfish-perf='performance'] [data-thread-scroll-footer] [data-codex-composer-root] {
+      --wf-input-tint: 97%;
     }
 
     /* Home, Dot and the regular thread use different wrappers. Do not fill the
